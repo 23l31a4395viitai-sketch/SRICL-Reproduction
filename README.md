@@ -1,125 +1,82 @@
-# SRICL Reproduction
+# SRICL Reproduction — Qwen2.5-7B SkillSpan Experiment
 
-An independent reproduction of the framework described in **“Job Skill Extraction via LLM-Centric Multi-Module Framework”** (Li et al., arXiv:2604.21525v1, 23 April 2026).
+An independent reproduction attempt based on **Li et al., “Job Skill Extraction via LLM-Centric Multi-Module Framework”** (arXiv:2604.21525v1, 23 April 2026).
 
-> **Status:** The QLoRA fine-tuning run has completed. The SkillSpan test-set predictions have been generated. The evaluation parser and metric protocol are still being checked, so reported scores are preliminary and should not be treated as final reproduction results.
+> **Current status:** QLoRA training and SkillSpan test-set inference are complete. The saved predictions are published in this repository. The custom evaluation is still provisional and is not claimed to reproduce the paper's official evaluator or the complete multi-module SRICL framework.
 
-## Project overview
+## Start here: evaluate the completed predictions
 
-This project explores reproducing the paper's job-skill extraction approach using **Qwen2.5-7B-Instruct** with **QLoRA** fine-tuning.
+**The recommended reviewer/guide workflow does not require training, inference, a GPU, Google Drive, or access to the author's accounts.**
 
-The paper describes a multi-module framework involving semantic retrieval, in-context examples, supervised fine-tuning, and a deterministic verifier. This repository currently documents the fine-tuned model experiment; it does not yet claim a complete reproduction of every module in the paper.
+1. Open the evaluation notebook in Colab:  
+   [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/23l31a4395viitai-sketch/SRICL-Reproduction/blob/main/notebooks/SRICL_Evaluation.ipynb)
+2. Choose **Runtime → Run all**.
+3. The notebook downloads the published SkillSpan predictions, verifies the file checksum and all 3,569 records, and displays the stored preliminary evaluation report.
 
-## Current experiment
+The evaluation notebook is a CPU-only artifact-validation and report-inspection workflow. It **does not** load Qwen, load the adapter, run inference, or independently recompute the strict-span score. The reported metrics remain provisional pending evaluator and protocol validation.
+
+### Published evaluation artifacts
+
+- [SkillSpan test predictions (JSONL, 3,569 records)](results/skillspan_test_predictions.jsonl)
+- [Corrected preliminary metrics (JSON)](results/skillspan_corrected_results.json)
+- [Baseline preliminary metrics (JSON)](results/skillspan_baseline_results.json)
+- [Alternative custom metrics (JSON)](results/skillspan_strict_custom_results.json)
+
+Each prediction record contains the test example index, original tokens, gold BIO tags, and the model's anchored-span prediction.
+
+## Optional: run fresh inference with the trained adapter
+
+If a reviewer wants to independently run the model rather than inspect the already-generated predictions, use the separate [full inference notebook](notebooks/SRICL_Inference.ipynb):
+
+[Open the inference notebook in Google Colab](https://colab.research.google.com/github/23l31a4395viitai-sketch/SRICL-Reproduction/blob/main/notebooks/SRICL_Inference.ipynb)
+
+This optional workflow downloads the SkillSpan test split, loads the Qwen base model and published LoRA adapter, and generates predictions. It requires a compatible GPU and may take substantial time. It is **not** needed for the recommended evaluation-only workflow.
+
+## Model and training details
 
 | Item | Configuration |
 |---|---|
 | Base model | [Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) |
+| Trained adapter | [ShasankP/SRICL-Qwen2.5-7B-SRICL](https://huggingface.co/ShasankP/SRICL-Qwen2.5-7B-SRICL) |
 | Fine-tuning | QLoRA, 4-bit NF4 |
-| LoRA rank | 16 |
-| LoRA alpha | 32 |
+| LoRA rank / alpha | 16 / 32 |
 | LoRA dropout | 0.05 |
-| LoRA target modules | q, k, v, o projections |
-| Training sequence length | 512 |
-| Training examples | 38,541 prepared examples |
+| Target modules | q, k, v, o projections |
+| Prepared training examples | 38,541 |
 | Training steps | 4,818 |
 | Final training loss | 0.0351 |
 
-The final training loss is a training statistic, **not** a validation or test metric.
+The final training loss is a training statistic, not a validation or test metric. The base model is not stored in this GitHub repository; it is downloaded from its Hugging Face model page when fresh inference is requested.
 
-The adapter was trained on a Google Colab Tesla T4 GPU. The base model is not stored in this GitHub repository.
+The original full training notebook is preserved at [SRICL_Reproduction.ipynb](SRICL_Reproduction.ipynb).
 
-## Repository contents
+## Evaluation caveats
 
-The repository is being built incrementally. The intended layout is:
+The saved predictions cover 3,569 SkillSpan test examples. The prediction artifact has been checked for contiguous unique indices, required fields, token/gold-tag length agreement, valid BIO labels, and non-empty string predictions.
 
-```text
-SRICL-Reproduction/
-├── README.md
-├── requirements.txt
-├── notebooks/
-│   └── SRICL_Reproduction.ipynb
-├── src/
-│   ├── inference.py
-│   └── evaluation.py
-├── results/
-│   └── evaluation_report.md
-└── research/
-    ├── paper_notes.md
-    └── experiment_log.md
-```
+The stored reports contain differing preliminary custom scores. These are not final benchmark claims. In particular:
 
-Files will be added as they are prepared and checked.
+- The custom marker parser and generated-token-to-original-token alignment require further validation.
+- The paper's short description of STRICT span matching does not fully specify an executable evaluator.
+- This experiment's supervised targets use anchored markers (`@@...##`), while the paper's main comparison describes a BIO-only decoding interface.
+- Dataset preparation counts differ from the counts reported in the paper and need investigation before claiming a faithful reproduction.
 
-## Running the experiment
+Do not compare the provisional score directly with the paper's reported score or describe this project as a complete reproduction of every SRICL module.
 
-A Colab notebook with an **Open in Colab** link will be added here. The planned workflow is:
+## Dataset provenance
 
-1. Open the notebook in Google Colab.
-2. Select a GPU runtime.
-3. Install the required Python packages.
-4. Download the Qwen2.5-7B-Instruct base model from Hugging Face.
-5. Download the trained LoRA adapter from its Hugging Face Hub location (to be published and linked here).
-6. Load the adapter and run inference/evaluation on the supported test split.
-7. Save predictions and evaluation outputs.
+SkillSpan: Zhang, M., Jensen, K., Sonniks, S., and Plank, B. (2022). *SkillSpan: Hard and Soft Skill Extraction from English Job Postings*. Proceedings of NAACL-HLT 2022, pp. 4962–4984. https://doi.org/10.18653/v1/2022.naacl-main.366
 
-**The adapter download link and runnable notebook are not published yet.** Until those files are added, this README is a project description rather than a one-click runnable release.
+The source Hugging Face dataset card identifies the `jjzha/skillspan` release as CC-BY-4.0. Attribution and the dataset's licence terms must be respected. The predictions artifact includes test tokens and gold labels to make the evaluation pairing self-contained.
 
-## Datasets
+## Research direction
 
-The experiments use job-skill extraction datasets including SkillSpan, Kompetencer, Sayfullina, Gnehm, Green, and FIJO.
-
-Dataset files are not included in this repository at present. Please obtain each dataset from its original source and follow its licence, terms of use, and citation requirements. Do not redistribute dataset contents unless the relevant licence explicitly permits it.
-
-## Evaluation status
-
-SkillSpan test predictions have been generated for 3,569 examples. An initial custom span-level evaluation produced a provisional F1 score, but inspection found edge cases in marker parsing and token alignment. The evaluator is being corrected before any score is presented as a final result.
-
-There is also a methodological distinction to keep in mind: this experiment's supervised fine-tuning targets use anchored span markers (`@@...##`), while the paper's main comparison describes a BIO-only decoding interface. Results from the current custom evaluation therefore should not be presented as directly comparable to the paper's reported numbers without resolving that difference and matching the evaluation protocol.
-
-## Reproducibility notes
-
-- The fine-tuned artifact is a LoRA adapter; users need the base model as well.
-- Training data preparation and evaluation code should be inspected alongside the notebook before interpreting results.
-- GPU availability and runtime limits vary across Colab sessions. Full inference over the SkillSpan test set took approximately 92 minutes in the original T4 session; your runtime may differ.
-- The project is an independent reproduction attempt, not an official implementation from the paper's authors.
+Future improvements will be developed in separate Git branches and evaluated against the same fixed test examples and a documented evaluator. Each experiment should record its code/configuration changes, metrics, and—when training is required—its own adapter artifact. Improvements should only be claimed when supported by comparable evaluation results.
 
 ## Citation
 
-If you use the paper's method or discuss its results, cite:
-
 Li, G. et al. **Job Skill Extraction via LLM-Centric Multi-Module Framework.** arXiv:2604.21525v1, 23 April 2026.
 
-## License
+## Licensing
 
-A repository licence has not yet been selected. Until one is added, do not assume that this repository's contents are available for unrestricted reuse. The base model and datasets remain subject to their own licences and terms.
-
-
-## Trained adapter
-
-The QLoRA adapter is hosted on Hugging Face:
-
-**[ShasankP/SRICL-Qwen2.5-7B-SRICL](https://huggingface.co/ShasankP/SRICL-Qwen2.5-7B-SRICL)**
-
-The adapter repository contains the LoRA weights and configuration. The base model,
-[Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct),
-is downloaded separately when loading the adapter. The full base model is not stored
-in this GitHub repository.
-
-## Current reproduction status
-
-- QLoRA training completed: 4,818 steps.
-- Adapter weights and model card published on Hugging Face.
-- SkillSpan test predictions generated and saved locally during the experiment.
-- Evaluation metric implementation is still being audited. Previously calculated
-  custom scores are preliminary and should not be treated as final or paper-comparable.
-- A public, end-to-end Colab evaluation notebook is still being prepared.
-
-## Run in Google Colab
-
-The planned notebook will install the required dependencies, load the Qwen base model
-and published adapter, run inference/evaluation, and save the output artifacts.
-A compatible GPU runtime is recommended; CPU-only execution may be extremely slow
-for inference with this 7B model.
-
-Dataset access and redistribution are subject to each dataset's original license.
+The base model, adapter, datasets, paper, and this repository may have different licence terms. Check the licence and usage conditions of each component before redistribution or reuse. No blanket licence for all third-party assets is implied by this repository.
