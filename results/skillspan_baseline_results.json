@@ -1,0 +1,23 @@
+{
+  "experiment": "SRICL_Qwen2.5-7B_SkillSpan",
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "adapter_checkpoint": "checkpoint-4818",
+  "dataset": "SkillSpan",
+  "split": "test",
+  "evaluation": "custom_exact_span_matching",
+  "test_examples": 3569,
+  "true_positives": 498,
+  "false_positives": 311,
+  "false_negatives": 593,
+  "precision": 61.56,
+  "recall": 45.65,
+  "f1": 52.42,
+  "unmatched_predictions": 11,
+  "malformed_outputs": 1,
+  "status": "preliminary",
+  "notes": [
+    "Custom position-aware span evaluator.",
+    "Official paper evaluation protocol not yet verified.",
+    "Dataset preparation differences require investigation."
+  ]
+}
