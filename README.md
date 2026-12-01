@@ -93,3 +93,33 @@ Li, G. et al. **Job Skill Extraction via LLM-Centric Multi-Module Framework.** a
 ## License
 
 A repository licence has not yet been selected. Until one is added, do not assume that this repository's contents are available for unrestricted reuse. The base model and datasets remain subject to their own licences and terms.
+
+
+## Trained adapter
+
+The QLoRA adapter is hosted on Hugging Face:
+
+**[ShasankP/SRICL-Qwen2.5-7B-SRICL](https://huggingface.co/ShasankP/SRICL-Qwen2.5-7B-SRICL)**
+
+The adapter repository contains the LoRA weights and configuration. The base model,
+[Qwen/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct),
+is downloaded separately when loading the adapter. The full base model is not stored
+in this GitHub repository.
+
+## Current reproduction status
+
+- QLoRA training completed: 4,818 steps.
+- Adapter weights and model card published on Hugging Face.
+- SkillSpan test predictions generated and saved locally during the experiment.
+- Evaluation metric implementation is still being audited. Previously calculated
+  custom scores are preliminary and should not be treated as final or paper-comparable.
+- A public, end-to-end Colab evaluation notebook is still being prepared.
+
+## Run in Google Colab
+
+The planned notebook will install the required dependencies, load the Qwen base model
+and published adapter, run inference/evaluation, and save the output artifacts.
+A compatible GPU runtime is recommended; CPU-only execution may be extremely slow
+for inference with this 7B model.
+
+Dataset access and redistribution are subject to each dataset's original license.
