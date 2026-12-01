@@ -1,0 +1,17 @@
+{
+  "experiment": "SRICL_Qwen2.5-7B_SkillSpan",
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "adapter_checkpoint": "checkpoint-4818",
+  "dataset": "SkillSpan",
+  "split": "test",
+  "evaluation": "custom_exact_token_span_matching",
+  "test_examples": 3569,
+  "true_positives": 498,
+  "false_positives": 299,
+  "false_negatives": 593,
+  "precision": 62.48,
+  "recall": 45.65,
+  "f1": 52.75,
+  "malformed_or_unaligned": 12,
+  "status": "custom_evaluation_not_yet_officially_verified"
+}
