@@ -1,0 +1,68 @@
+{
+  "experiment": "SRICL prompt comparison",
+  "dataset": "SkillSpan",
+  "split": "validation",
+  "sample_size": 300,
+  "evaluator": "custom_strict_token_span_v1",
+  "baseline": {
+    "examples": 300,
+    "gold_spans": 117,
+    "predicted_spans": 84,
+    "true_positives": 51,
+    "false_positives": 33,
+    "false_negatives": 66,
+    "malformed_marker_events": 0,
+    "unaligned_marked_tokens": 0,
+    "precision": 0.6071428571428571,
+    "recall": 0.4358974358974359,
+    "f1": 0.5074626865671643
+  },
+  "experiment_A": {
+    "examples": 300,
+    "gold_spans": 117,
+    "predicted_spans": 87,
+    "true_positives": 53,
+    "false_positives": 34,
+    "false_negatives": 64,
+    "malformed_marker_events": 0,
+    "unaligned_marked_tokens": 0,
+    "precision": 0.6091954022988506,
+    "recall": 0.452991452991453,
+    "f1": 0.5196078431372549
+  },
+  "experiment_B": {
+    "examples": 300,
+    "gold_spans": 117,
+    "predicted_spans": 90,
+    "true_positives": 56,
+    "false_positives": 34,
+    "false_negatives": 61,
+    "malformed_marker_events": 0,
+    "unaligned_marked_tokens": 0,
+    "precision": 0.6222222222222222,
+    "recall": 0.47863247863247865,
+    "f1": 0.5410628019323672
+  },
+  "bootstrap_A_vs_baseline": {
+    "resamples": 10000,
+    "observed_difference_pp": 1.2145156570090632,
+    "ci_95_lower_pp": -6.371491937155414,
+    "ci_95_upper_pp": 9.354378479605936,
+    "probability_positive_percent": 61.49
+  },
+  "bootstrap_B_vs_baseline": {
+    "resamples": 10000,
+    "observed_difference_pp": 3.360011536520291,
+    "ci_95_lower_pp": -3.038061102577228,
+    "ci_95_upper_pp": 10.0065595141283,
+    "probability_positive_percent": 84.36
+  },
+  "bootstrap_B_vs_A": {
+    "resamples": 10000,
+    "observed_difference_pp": 2.1454958795112278,
+    "ci_95_lower_pp": -3.3600277045335574,
+    "ci_95_upper_pp": 7.693735876685118,
+    "probability_positive_percent": 75.83
+  },
+  "note": "Exploratory paired comparison on 300 validation examples. Not official SRICL paper evaluation."
+}

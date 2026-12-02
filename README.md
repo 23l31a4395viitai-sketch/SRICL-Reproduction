@@ -82,3 +82,24 @@ Li, G. et al. **Job Skill Extraction via LLM-Centric Multi-Module Framework.** a
 ## Licensing
 
 The base model, adapter, datasets, paper, and this repository may have different licence terms. Check the licence and usage conditions of each component before redistribution or reuse. No blanket licence for all third-party assets is implied by this repository.
+
+
+## Prompt improvement study — validation split
+
+Two prompt-only experiments were completed on the same 300 SkillSpan validation examples. Experiment A expanded skill-category guidance; Experiment B added precise span-boundary guidance to the original baseline prompt. No model or adapter weights were changed, and no training was performed.
+
+| Metric | Baseline | Experiment A | Experiment B |
+|---|---:|---:|---:|
+| Precision | 60.71% | 60.92% | **62.22%** |
+| Recall | 43.59% | 45.30% | **47.86%** |
+| F1 | 50.75% | 51.96% | **54.11%** |
+
+Experiment B's observed F1 gain over baseline is **+3.36 percentage points**. Its paired-bootstrap 95% interval is **[−3.04, +10.01] points**, which includes zero. Treat this as promising but statistically inconclusive, and as an exploratory 300-example validation result—not a held-out test result or an official paper score.
+
+- [Prompt experiment report](research/PROMPT_EXPERIMENTS.md)
+- [CPU-only evaluation notebook](notebooks/SRICL_Prompt_Experiments_Evaluation.ipynb)
+- [Per-example comparison counts (compressed CSV)](results/validation_prompt_study/experiment_A_B_per_example_counts.csv.gz)
+- [Recorded metrics and bootstrap results](results/validation_prompt_study/experiment_A_B_final_comparison_metrics.json)
+- [Experiment prompts and configuration](results/validation_prompt_study/experiment_A_B_metadata.json)
+
+The CPU-only workflow recomputes aggregate metrics and paired bootstrap intervals from saved per-example TP/FP/FN and parser-diagnostic counts. Raw generated validation prediction text is not included in this branch package, so the workflow does not independently rerun marker parsing from raw generations. The raw predictions remain in the experimenter's working results folder.

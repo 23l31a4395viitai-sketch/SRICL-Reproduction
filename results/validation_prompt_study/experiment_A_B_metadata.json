@@ -1,0 +1,16 @@
+{
+  "project": "SRICL-Reproduction",
+  "dataset": "SkillSpan",
+  "split": "validation",
+  "sample_size": 300,
+  "sampling_seed": 42,
+  "evaluator": "custom_strict_token_span_v1",
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": false
+  },
+  "baseline_instruction": "You are an expert skill extraction assistant. Your task is to identify skill-related spans in the input sentence. Interpret the sentence in its original language. A skill is a capability, competency, or task-related ability that a person can use in a professional context. Preserve the original sentence exactly. Mark each skill span by placing @@ before it and ## after it. Do not add explanations or modify the sentence. If no skill is present, return the original sentence unchanged.",
+  "experiment_A_instruction": "You are an expert job-skill extraction assistant. Your task is to identify all skill-related spans in the input sentence. Interpret the sentence in its original language. A skill is a capability, competency, knowledge area, or task-related ability that a person can apply in a professional context. Consider technical skills, domain knowledge, practical abilities, communication, leadership, teamwork, transferable skills, and specific professional competencies. Identify every phrase that explicitly expresses a skill or competency. Do not automatically classify every job responsibility, duty, activity, or descriptive statement as a skill. Preserve the original sentence exactly. Mark each complete skill span with @@ and ##. Do not add explanations or additional text.",
+  "experiment_B_instruction": "You are an expert skill extraction assistant. Your task is to identify skill-related spans in the input sentence. Interpret the sentence in its original language. A skill is a capability, competency, or task-related ability that a person can use in a professional context. Pay particular attention to exact span boundaries. Mark the complete skill expression, including all words necessary to express the skill. Do not mark only part of a multi-word skill phrase. Do not include surrounding words that are not part of the skill, such as unrelated descriptive context or additional job responsibilities. Do not expand a skill span to include an entire sentence or clause. When two distinct skills appear next to each other, mark them as separate spans rather than combining them into one broad span. Preserve the original sentence exactly. Mark each skill span by placing @@ before it and ## after it. Do not add explanations or modify the sentence. If no skill is present, return the original sentence unchanged.",
+  "note": "Same 300 validation examples for baseline/A/B; exploratory validation analysis only."
+}
