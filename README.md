@@ -2,7 +2,7 @@
 
 An independent reproduction attempt based on **Li et al., “Job Skill Extraction via LLM-Centric Multi-Module Framework”** (arXiv:2604.21525v1, 23 April 2026).
 
-> **Current status:** QLoRA training and SkillSpan test-set inference are complete. The saved predictions are published in this repository. The custom evaluation is still provisional and is not claimed to reproduce the paper's official evaluator or the complete multi-module SRICL framework.
+> **Current status:** QLoRA training and SkillSpan test-set inference are complete. The saved predictions are published in this repository. The current custom strict span-level result is **52.87% F1** (62.13% precision, 46.01% recall) on 3,569 SkillSpan test examples. This is not verified against the paper's official evaluator and is not claimed as a complete reproduction of the multi-module SRICL framework.
 
 ## Start here: evaluate the completed predictions
 
@@ -11,14 +11,14 @@ An independent reproduction attempt based on **Li et al., “Job Skill Extractio
 1. Open the evaluation notebook in Colab:  
    [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/23l31a4395viitai-sketch/SRICL-Reproduction/blob/main/notebooks/SRICL_Evaluation.ipynb)
 2. Choose **Runtime → Run all**.
-3. The notebook downloads the published SkillSpan predictions, verifies the file checksum and all 3,569 records, and displays the stored preliminary evaluation report.
+3. The notebook downloads the published SkillSpan predictions, verifies the file checksum and all 3,569 records, recomputes the custom strict span-level metrics, and checks them against the versioned JSON report.
 
-The evaluation notebook is a CPU-only artifact-validation and report-inspection workflow. It **does not** load Qwen, load the adapter, run inference, or independently recompute the strict-span score. The reported metrics remain provisional pending evaluator and protocol validation.
+The evaluation notebook is a CPU-only artifact-validation and custom metric-recomputation workflow. It **does not** load Qwen, load the adapter, or run inference. The current custom result is 52.87% F1, but it remains distinct from—and is not verified against—the paper's official evaluator.
 
 ### Published evaluation artifacts
 
 - [SkillSpan test predictions (JSONL, 3,569 records)](results/skillspan_test_predictions.jsonl)
-- [Corrected preliminary metrics (JSON)](results/skillspan_corrected_results.json)
+- [Audited custom metrics (JSON)](results/skillspan_corrected_results.json)
 - [Baseline preliminary metrics (JSON)](results/skillspan_baseline_results.json)
 - [Alternative custom metrics (JSON)](results/skillspan_strict_custom_results.json)
 
@@ -54,9 +54,11 @@ The original full training notebook is preserved at [SRICL_Reproduction.ipynb](S
 
 The saved predictions cover 3,569 SkillSpan test examples. The prediction artifact has been checked for contiguous unique indices, required fields, token/gold-tag length agreement, valid BIO labels, and non-empty string predictions.
 
-The stored reports contain differing preliminary custom scores. These are not final benchmark claims. In particular:
+The current custom result is **P=62.13%, R=46.01%, F1=52.87%** (TP=502, FP=306, FN=589). It is a documented custom result, not a final claim that the paper has been exactly reproduced. In particular:
 
-- The custom marker parser and generated-token-to-original-token alignment require further validation.
+- The evaluator uses marker-aware parsing and `SequenceMatcher` token alignment. The alignment is heuristic when repeated tokens create ambiguity.
+- Index 2522 contains one unmatched closing marker. It is reported as a parser diagnostic, not as a standalone false positive; the unpredicted gold span remains a false negative.
+- Index 3105 contains a predicted span that cannot be aligned contiguously because the generated text omits a repeated token. It is counted as an unaligned false positive, and the missed gold span remains a false negative.
 - The paper's short description of STRICT span matching does not fully specify an executable evaluator.
 - This experiment's supervised targets use anchored markers (`@@...##`), while the paper's main comparison describes a BIO-only decoding interface.
 - Dataset preparation counts differ from the counts reported in the paper and need investigation before claiming a faithful reproduction.
